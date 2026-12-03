@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EF Core Extensions — H2Sharp</title><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><link rel="stylesheet" href="../assets/site.css"></head><body>
+<header class="site-header"><div class="wrap"><a class="brand" href="../" style="text-decoration:none"><img src="../assets/logo.svg" alt="">H2Sharp <small>in progress</small></a><nav class="main"><a href="../">Home</a><a href="../sql/">SQL</a><a href="./" class="active">.NET API</a><a href="../status/">Status</a></nav></div></header>
+<main class="wrap"><section class="block">
+<h2>EF Core Extensions <span class="badge ok">published</span></h2>
+<p class="sub">Window and binary functions for the Entity Framework Core provider live in their own repository, <a href="https://github.com/dimzon/h2sharp-efcore-extensions">dimzon/h2sharp-efcore-extensions</a>. The provider-agnostic core is not forked: <code>Zomp.EFCore.WindowFunctions</code> and <code>Zomp.EFCore.BinaryFunctions</code> <code>9.0.3-beta</code> come from nuget.org, and these packages are the H2 adapters that plug their translators and SQL generation into <code>H2Sharp.EntityFrameworkCore</code>.</p>
+
+<div class="version-banner"><b>Published prereleases:</b> <code>H2Sharp.EntityFrameworkCore.WindowFunctions</code> and <code>H2Sharp.EntityFrameworkCore.BinaryFunctions</code> <b>9.0.0-alpha.3</b>, depending on <code>H2Sharp.EntityFrameworkCore</code> <b>9.0.12-alpha.13</b> and the Zomp cores <code>9.0.3-beta</code>. They are prereleases because the engine under the provider is <code>0.x</code> too.</div>
+
+<h3 id="install">Install</h3>
+<pre class="mini"><code>dotnet add package H2Sharp.EntityFrameworkCore.WindowFunctions --version 9.0.0-alpha.3
+dotnet add package H2Sharp.EntityFrameworkCore.BinaryFunctions --version 9.0.0-alpha.3</code></pre>
+<pre class="mini"><code>options.UseH2(<span class="tok-s">"Data Source=mydb;Storage=Memory"</span>);
+
+options.UseWindowFunctions();   <span class="tok-c">// window functions</span>
+options.UseBinaryFunctions();   <span class="tok-c">// binary functions</span></code></pre>
+<p class="sub">The two registrations add their own EF Core extension points; they do not interfere and can be enabled together.</p>
+
+<h3 id="window">Window functions</h3>
+<p class="sub">The adapter covers everything the upstream core exposes and adds what H2 2.5 can execute but the core does not wrap:</p>
+<table class="ref">
+<tr><th>Group</th><th>Functions</th></tr>
+<tr><td>Numbering and ranks</td><td><code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, <code>PERCENT_RANK</code></td></tr>
+<tr><td>Aggregates</td><td><code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code></td></tr>
+<tr><td>Neighbouring rows</td><td><code>LAG</code>, <code>LEAD</code> — with step, default value and <code>RESPECT</code>/<code>IGNORE NULLS</code></td></tr>
+<tr><td>Window</td><td><code>PARTITION BY</code> + <code>THEN BY</code>, <code>ORDER BY</code> + <code>THEN BY</code>, <code>ROWS</code>, <code>RANGE</code>, <code>GROUPS</code>, the four frame bounds, and <code>EXCLUDE</code></td></tr>
+<tr><td>H2-specific</td><td><code>CUME_DIST</code>, <code>NTILE</code>, <code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTH_VALUE</code>, <code>RATIO_TO_REPORT</code>, <code>LISTAGG</code>, <code>ARRAY_AGG</code>, <code>MEDIAN</code>, <code>JSON_ARRAYAGG</code>, <code>JSON_OBJECTAGG</code></td></tr>
+</table>
+<pre class="mini"><code><span class="tok-k">using</span> H2Sharp.EntityFrameworkCore.WindowFunctions;
+
+<span class="tok-k">var</span> ranked = context.Posts
+    .OrderBy(p =&gt; p.Id)
+    .Select(p =&gt; <span class="tok-k">new</span>
+    {
+        CumeDist = EF.Functions.CumeDist(EF.Functions.Over().OrderBy(p.Id)),
+        Bucket = EF.Functions.Ntile(4, EF.Functions.Over().OrderBy(p.Id)),
+        First = EF.Functions.FirstValue(p.Id, EF.Functions.Over().OrderBy(p.Id)
+            .Rows().FromUnbounded().ToUnbounded()),
+    })
+    .ToList();</code></pre>
+
+<h3 id="frames">Frames: <code>GROUPS</code> and <code>EXCLUDE</code></h3>
+<p class="sub">Upstream's frame expression knows <code>ROWS</code> and <code>RANGE</code> without exclusion. H2 2.5 has a third unit, <code>GROUPS</code>, and <code>EXCLUDE { CURRENT ROW | GROUP | TIES | NO OTHERS }</code> on all three. The adapter builds its own frame expression for them and prints it itself; the window, its arguments and the result type still come from the upstream expression.</p>
+<pre class="mini"><code><span class="tok-k">var</span> counts = context.Posts
+    .OrderBy(p =&gt; p.Id)
+    .Select(p =&gt; EF.Functions.Count&lt;<span class="tok-k">long</span>&gt;(
+        EF.Functions.Over()
+            .OrderBy(p.AuthorId)
+            .Groups()                    <span class="tok-c">// frame unit</span>
+            .GroupsFromPreceding(1)      <span class="tok-c">// start</span>
+            .GroupsToCurrentRow()        <span class="tok-c">// end</span>
+            .GroupsExcludeTies()));      <span class="tok-c">// exclusion</span></code></pre>
+<p class="sub">The <code>GROUPS</code> bounds carry the <code>Groups</code> prefix because the names <code>FromUnbounded</code>, <code>ToCurrentRow</code> and so on already belong to the upstream <code>ROWS</code>/<code>RANGE</code> methods and would shadow them. On a completed <code>ROWS</code>/<code>RANGE</code> frame, exclusion is spelled <code>ExcludeCurrentRow()</code>, <code>ExcludeGroup()</code>, <code>ExcludeTies()</code> and <code>ExcludeNoOthers()</code>.</p>
+
+<h3 id="types">Result types on H2</h3>
+<p class="sub">H2 answers with its own types, so the generic overload with an explicit <code>TResult</code> is the contract:</p>
+<table class="ref">
+<tr><th>Call</th><th>H2 2.5 type</th><th><code>TResult</code></th></tr>
+<tr><td><code>COUNT</code></td><td><code>BIGINT</code></td><td><code>long</code></td></tr>
+<tr><td><code>SUM</code> over <code>int</code></td><td><code>BIGINT</code></td><td><code>long</code></td></tr>
+<tr><td><code>AVG</code> over <code>int</code></td><td><code>DOUBLE PRECISION</code></td><td><code>double</code></td></tr>
+<tr><td><code>AVG</code> over <code>double</code>, <code>BIGINT</code>, <code>NUMERIC</code></td><td><code>DECFLOAT</code></td><td><code>decimal</code></td></tr>
+<tr><td><code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code></td><td><code>BIGINT</code></td><td><code>long</code></td></tr>
+<tr><td><code>PERCENT_RANK</code>, <code>CUME_DIST</code>, <code>RATIO_TO_REPORT</code>, <code>MEDIAN</code></td><td><code>DOUBLE PRECISION</code></td><td><code>double</code></td></tr>
+<tr><td><code>NTILE</code></td><td><code>BIGINT</code></td><td><code>long</code></td></tr>
+<tr><td><code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTH_VALUE</code></td><td>the value's type</td><td><code>T</code></td></tr>
+<tr><td><code>LISTAGG</code></td><td><code>CHARACTER VARYING</code></td><td><code>string</code></td></tr>
+<tr><td><code>ARRAY_AGG</code></td><td><code>ARRAY</code></td><td><code>T[]</code></td></tr>
+<tr><td><code>JSON_ARRAYAGG</code>, <code>JSON_OBJECTAGG</code></td><td><code>JSON</code></td><td><code>JsonDocument</code></td></tr>
+</table>
+
+<h3 id="binary">Binary functions</h3>
+<table class="ref">
+<tr><th>Function</th><th>What it does</th><th>Result</th></tr>
+<tr><td><code>GetBytes(value)</code></td><td>the bytes of the value, most significant byte first</td><td><code>byte[]</code>, <code>byte[]?</code> for nullable input</td></tr>
+<tr><td><code>Concat(left, right)</code></td><td>concatenates bytes</td><td><code>byte[]?</code></td></tr>
+<tr><td><code>Substring(bytes, start, length)</code></td><td>a slice; <code>start</code> is 1-based, as in H2</td><td><code>byte[]?</code></td></tr>
+<tr><td><code>ToValue&lt;T&gt;(bytes)</code></td><td>a number from its bytes</td><td><code>T?</code></td></tr>
+<tr><td><code>BinaryCast&lt;TFrom, TTo&gt;(value)</code></td><td>the least significant bytes read as a narrower or wider number</td><td><code>TTo</code>, <code>TTo?</code> for nullable input</td></tr>
+</table>
+<p class="sub"><code>GetBytes</code> supports <code>TINYINT</code>, <code>SMALLINT</code>, <code>INTEGER</code>, <code>BIGINT</code>, <code>BOOLEAN</code>, <code>UUID</code>, <code>VARCHAR</code> (UTF-8) and <code>VARBINARY</code>. H2 2.5 has no <code>BOOLEAN</code> → <code>VARBINARY</code> cast, so the adapter writes the <code>01</code>/<code>00</code> byte through <code>CASE</code>; it has none for <code>DOUBLE PRECISION</code>, <code>REAL</code>, <code>NUMERIC</code>, <code>DATE</code>, <code>TIME</code> or <code>TIMESTAMP</code>, and <code>GetBytes</code> refuses them exactly as the reference does. H2 bytes are big-endian.</p>
+<pre class="mini"><code><span class="tok-k">using</span> H2Sharp.EntityFrameworkCore.BinaryFunctions;
+
+<span class="tok-k">var</span> rows = context.Users
+    .OrderBy(u =&gt; u.Id)
+    .Select(u =&gt; <span class="tok-k">new</span>
+    {
+        Bytes = EF.Functions.GetBytes(u.Id),
+        Id = EF.Functions.ToValue&lt;<span class="tok-k">int</span>&gt;(EF.Functions.GetBytes(u.Id)),
+        Narrow = EF.Functions.BinaryCast&lt;<span class="tok-k">int</span>, <span class="tok-k">short</span>&gt;(u.Id + 65536),
+    })
+    .ToList();</code></pre>
+
+<h3 id="tests">Tests</h3>
+<p class="sub">The extensions suite is <b>102 passed, 1 skipped, 0 failed</b> against engine <code>0.1.44-alpha.2</code>: 91 window-function tests and 11 binary-function tests. The skip is an upstream limitation — a window function nested inside <code>ThenBy</code> is not rewritten by <code>Zomp.EFCore.WindowFunctions</code>. There are no <code>BlockedByPort</code> tests. Answers are checked against the reference H2 2.5 on the JVM: the same SQL the adapter generates is run on <code>h2-2.5.259-SNAPSHOT.jar</code>.</p>
+
+<h3 id="docs">The packages' own documentation</h3>
+<ul>
+<li><b><code>README.md</code></b> — install, the window-function API, <code>GROUPS</code>/<code>EXCLUDE</code>, binary functions and result types.</li>
+<li><b><code>docs/DIVERGENCES.md</code></b> — what is a boundary of the upstream core, what is a property of H2, and what the port must still catch up with.</li>
+<li><b><code>UPSTREAM.md</code></b> — the Zomp commit the adapter starts from and what was renamed.</li>
+</ul>
+<p class="sub">License: MIT. The packages are published on nuget.org as <a href="https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.WindowFunctions">H2Sharp.EntityFrameworkCore.WindowFunctions</a> and <a href="https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.BinaryFunctions">H2Sharp.EntityFrameworkCore.BinaryFunctions</a>.</p>
+</section></main>
+<footer><div class="wrap"><span>H2Sharp · EF Core extensions in their own repository</span><span style="margin-left:auto"><a href="./">← .NET API</a></span></div></footer></body></html>

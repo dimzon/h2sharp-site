@@ -2,7 +2,7 @@
 <header class="site-header"><div class="wrap"><a class="brand" href="../" style="text-decoration:none"><img src="../assets/logo.svg" alt="">H2Sharp <small>in progress</small></a><nav class="main"><a href="../">Home</a><a href="../sql/">SQL</a><a href="./" class="active">.NET API</a><a href="../status/">Status</a></nav></div></header>
 <main class="wrap"><section class="block">
 <h2>Extensions <span class="badge ok">available</span></h2>
-<p class="sub">The host-side extension surface: scalar UDFs, user-defined aggregates, hash algorithms, triggers, random and UUID generators. Registration happens on a closed connection (or a data source) before it is opened; opening takes an immutable snapshot, so an active session is never reconfigured. This is the .NET extension surface, not SQL <code>CREATE ALIAS</code> — the embedded engine stores no executable code (D-037).</p>
+<p class="sub">The host-side extension surface: scalar UDFs, user-defined aggregates, hash algorithms, triggers, random and UUID generators. Registration happens on a closed connection (or a data source) before it is opened; opening takes an immutable snapshot, so an active session is never reconfigured. This is the .NET extension surface, not SQL <code>CREATE ALIAS</code> — the embedded engine stores no executable code (D-037). For the Entity Framework Core window and binary functions, see the <a href="efcore-extensions.html">EF Core Extensions page</a>.</p>
 
 <h3 id="udf">Scalar UDFs</h3>
 <pre class="mini"><code><span class="tok-k">using var</span> con = <span class="tok-k">new</span> H2Connection(<span class="tok-s">"Data Source=mem:demo;Storage=Memory"</span>);

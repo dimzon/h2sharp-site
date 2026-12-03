@@ -2,9 +2,9 @@
 <header class="site-header"><div class="wrap"><a class="brand" href="../" style="text-decoration:none"><img src="../assets/logo.svg" alt="">H2Sharp <small>in progress</small></a><nav class="main"><a href="../">Home</a><a href="../sql/">SQL</a><a href="../dotnet/">.NET API</a><a href="./" class="active">Status</a></nav></div></header>
 <main class="wrap"><section class="block">
 <h2>Port status</h2>
-<p class="sub">Read from the three repositories themselves — the engine, the Entity Framework Core provider and the linq2db provider. The project's own wording: a feature missing from the port is <b>unfinished work</b>, not a property of the database; the orientation is the frozen documentation and the reference jar, not the port's current state.</p>
+<p class="sub">Read from the repositories themselves — the engine, the Entity Framework Core provider, the linq2db provider and the EF Core extensions. The project's own wording: a feature missing from the port is <b>unfinished work</b>, not a property of the database; the orientation is the frozen documentation and the reference jar, not the port's current state.</p>
 
-<div class="version-banner"><b>Status in one line:</b> a usable subset runs end to end — an ADO.NET provider over an engine that reads in-memory <i>and file</i> databases: open connection, DDL, DML, query, reader, Dapper — and both provider projects run alongside it, their green gates grown many times over since the last update.</div>
+<div class="version-banner"><b>Status in one line:</b> a usable subset runs end to end — an ADO.NET provider over an engine that reads in-memory <i>and file</i> databases: open connection, DDL, DML, query, reader, Dapper — and both provider projects and the EF Core extensions run alongside it. The engine's own gates are green; the providers have no <code>BlockedByPort</code> tests left.</div>
 
 <h3 id="phases">Phases</h3>
 <div class="timeline">
@@ -17,53 +17,48 @@
 <div class="phase now"><b>6 · Engine</b><span>partial — file databases run; CTE scoping, cancellation, session identity, locks, polish</span></div>
 <div class="phase now"><b>7 · Constraints, rights</b><span>partial — UNIQUE/CHECK/FK in; users, roles, rights not</span></div>
 <div class="phase done"><b>8 · ADO.NET provider</b><span>done — 293/293 spec, transactions, $name parameters</span></div>
-<div class="phase now"><b>9 · EF Core</b><span>in a sibling repository — green gate 6187 of 6208</span></div>
-<div class="phase now"><b>10 · Conformance, polish</b><span>in progress — 983 of 1051 pass</span></div>
+<div class="phase now"><b>9 · EF Core</b><span>in a sibling repository — 22 917 functional tests green, 0 failed, 172 skipped; forum model 325/325</span></div>
+<div class="phase now"><b>linq2db</b><span>in a sibling repository — 104 provider + 180 model tests green, no blocked left</span></div>
+<div class="phase now"><b>10 · Conformance, polish</b><span>in progress — 983/983 green, 25 documented gaps</span></div>
 </div>
 <p class="sub">The roadmap's own legend counts a fourth state beside done, partial and todo: <b>refuses</b> — the class is there, it parses, and then it throws <code>TODOException</code> rather than answering. The port is broad but shallow, and a stub that refuses is never a stub that answers.</p>
 
 <h3 id="landed">Landed since the last update</h3>
-<p class="sub">Two weeks of engine commits (October 27 – November 9, up to <code>5406aa7</code>), grouped by what they change:</p>
+<p class="sub">October 27 – December 2, up to the released engine <code>0.1.44-alpha.2</code>, grouped by what they change:</p>
 <table class="ref">
 <tr><th>Feature</th><th>What landed</th></tr>
-<tr><td>CTEs and delta tables</td><td>CTE scoping moved from a flat dictionary to a <code>QueryScope</code> chain (shadowing, nested <code>RECURSIVE</code> refusal, zero-column CTEs, <code>FINAL TABLE</code>), <code>OLD</code>/<code>NEW</code>/<code>FINAL TABLE</code> delta tables for <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>/<code>MERGE</code>/<code>REPLACE</code>, and <code>VALUES … ORDER BY … FETCH/OFFSET</code> with hidden columns.</td></tr>
-<tr><td><code>ROWNUM</code></td><td><code>ROWNUM()</code> now runs inside <code>SELECT</code>, <code>DELETE</code>, <code>UPDATE</code>, <code>INSERT</code> and <code>MERGE</code> (the last open conformance item P-007 closed); outside those contexts it refuses with a syntax error, as the reference does.</td></tr>
-<tr><td>Session identity</td><td><code>Mode.TakeInsertedIdentity</code> / <code>TakeGeneratedSequenceValue</code>, <code>SessionLocal.lastIdentity</code>, and <code>Table.GetIdentityColumn</code> — <code>LAST_INSERT_ID</code>-style tracking after an insert, with <code>FINAL TABLE</code> reading the identity back.</td></tr>
-<tr><td>Cancellation and progress</td><td><code>Prepared</code> checks cancellation every 128 rows on the string scan and reports progress through <code>Database.SetProgress</code>; <code>SessionLocal</code> carries the current command.</td></tr>
-<tr><td>Parser</td><td>Keywords are no longer read speculatively in <code>expectedList</code>; <code>HISTOGRAM</code>/<code>MODE</code>/<code>GCD</code> argument shapes now refuse with <code>42001</code> as the jar does. Aggregate-syntax conformance tests added.</td></tr>
-<tr><td>Allocation</td><td>The allocation gate for a 10k-row <code>UPDATE</code> is green: debug run 104.97&nbsp;MB → 36.05&nbsp;MB (release 36.02&nbsp;MB), under the 60&nbsp;MB ceiling.</td></tr>
-<tr><td>Clients</td><td>A console SQL client, <code>H2Sharp.Shell</code> (like <code>sqlite3</code>), and a PowerShell module, <code>H2Sharp.PowerShell</code>, with <code>Invoke-H2Query</code>. Both documented in the engine repository.</td></tr>
-<tr><td>Tests</td><td><code>H2Sharp.Tests</code> 1468 → <b>2115</b>, <code>H2Sharp.Data.Tests</code> 512 → <b>719</b>, <code>H2Sharp.MvStore.Tests</code> 87 → <b>156</b>, all zero red. Twenty-seven coverage sprints added (Database.Settings, CacheLRU, RowDataType, SplitFileChannel, MemoryFilePath, TimeZoneProvider, SpatialDataType, BitSet, EWKBUtils, MVStoreTool, TrimFunction, Select, Command, SessionLocal, JavaLegacyExtensions and more).</td></tr>
-<tr><td>Conformance</td><td>The SQL spec suite grew 947 → <b>1051</b> tests and <b>983</b> now pass (from 786); <code>BlockedByPort</code> tags removed from the CTE and <code>VALUES</code> forms as the engine caught up.</td></tr>
+<tr><td>LATERAL</td><td>A correlated scalar subquery sees outer columns through a lateral join and through a chain of derived tables; <code>LATERAL (VALUES …)</code> keeps its column types until the outer row is bound. The EF provider's <code>DefaultIfEmpty</code> and inline-collection paging query are green.</td></tr>
+<tr><td>Types in UDFs</td><td>Temporal types and arrays map through registered .NET functions; <code>NUMERIC</code> reads through <code>GetFieldValue&lt;BigInteger&gt;</code>; <code>CHAR</code> comparison trims padding over spans and allocates nothing per comparison.</td></tr>
+<tr><td>CTEs and delta tables</td><td>CTE scoping moved from a flat dictionary to a <code>QueryScope</code> chain (shadowing, nested <code>RECURSIVE</code> refusal, zero-column CTEs, <code>FINAL TABLE</code>), and <code>OLD</code>/<code>NEW</code>/<code>FINAL TABLE</code> delta tables work for <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>/<code>MERGE</code>/<code>REPLACE</code>.</td></tr>
+<tr><td>Session identity and transactions</td><td><code>Mode.TakeInsertedIdentity</code>/<code>TakeGeneratedSequenceValue</code>, <code>SessionLocal.lastIdentity</code> and <code>Table.GetIdentityColumn</code>; <code>FINAL TABLE</code> reads the identity back. Ambient transactions are owned by the enlistment, so nested <code>RequiresNew</code> scopes, a closed/reopened connection and <code>BeginTransaction</code> after an enlisted close work.</td></tr>
+<tr><td>Clients</td><td>A console SQL client, <code>H2Sharp.Shell</code> (like <code>sqlite3</code>), and a PowerShell module, <code>H2Sharp.PowerShell</code>, with <code>Invoke-H2Query</code>.</td></tr>
+<tr><td>Tests</td><td><code>H2Sharp.Tests</code> <b>6852</b> passed / 0 failed / 13 skipped; <code>H2Sharp.Data.Tests</code> <b>893</b> / 0; <code>H2Sharp.MvStore.Tests</code> <b>300</b> / 0; <code>H2Sharp.Engine.Tests</code> 9 / 0; <code>H2SharpSql.Specs</code> <b>983</b> / 0 (+25 skipped); <code>H2Sharp.Native.Tests</code> 97 / 0 (+8 skipped).</td></tr>
+<tr><td>Packages</td><td><code>H2Sharp 0.1.44-alpha.2</code>, <code>H2Sharp.EntityFrameworkCore 9.0.12-alpha.13</code>, <code>H2Sharp.Linq2Db 6.5.3-alpha.4</code> and the EF Core extensions <code>9.0.0-alpha.3</code> are on nuget.org.</td></tr>
 </table>
 
 <h3 id="conformance">SQL conformance suite</h3>
-<p class="sub">The repo carries <a href="https://github.com/dimzon/h2sharp/tree/main/tests/H2SharpSql.Specs"><code>tests/H2SharpSql.Specs</code></a> — one test per documented SQL construct, each anchored to a <i>line number</i> in the frozen snapshot the repo keeps in <code>docs/</code>. It is deliberately <b>not</b> part of <code>H2Sharp.sln</code>: while the port is young it shows hundreds of failures, and the daily ritual <code>dotnet test H2Sharp.sln</code> should not depend on it. The run below was taken on 2026-11-09 against engine <code>5406aa7</code>.</p>
+<p class="sub">The repo carries <a href="https://github.com/dimzon/h2sharp/tree/main/tests/H2SharpSql.Specs"><code>tests/H2SharpSql.Specs</code></a> — one test per documented SQL construct, each anchored to a <i>line number</i> in the frozen snapshot the repo keeps in <code>docs/</code>. It is deliberately <b>not</b> part of <code>H2Sharp.sln</code>, so the daily <code>dotnet test H2Sharp.sln</code> does not depend on it. The current run is against engine <code>0.1.44-alpha.2</code>.</p>
 <table class="ref">
-<tr><th>Area</th><th>Pass</th><th>Total</th><th>First run, 2026-10-19</th></tr>
-<tr><td><code>Commands/</code></td><td>247</td><td>292</td><td>11 of 254</td></tr>
-<tr><td><code>Functions/</code></td><td>331</td><td>340</td><td>33 of 325</td></tr>
-<tr><td><code>Grammar/</code></td><td>285</td><td>291</td><td>46 of 263</td></tr>
-<tr><td><code>Datatypes/</code></td><td>71</td><td>71</td><td>10 of 66</td></tr>
-<tr><td><code>SystemTables/</code></td><td>29</td><td>37</td><td>0 of 37 — the catalogue came later</td></tr>
-<tr><td><code>Dml/</code></td><td>20</td><td>20</td><td>2 of 2</td></tr>
-<tr><td><b>Total</b></td><td><b>983</b></td><td><b>1051</b></td><td><b>102</b></td></tr>
+<tr><th>Suite</th><th>Passed</th><th>Skipped (<code>BlockedByPort</code>)</th><th>Total</th></tr>
+<tr><td><code>H2SharpSql.Specs</code> — full</td><td>983</td><td>25</td><td>1008</td></tr>
+<tr><td><code>H2SharpSql.Specs</code> — green filtered</td><td>983</td><td>0</td><td>983</td></tr>
 </table>
-<p class="sub"><b>68</b> tests are skipped as <code>BlockedByPort</code> (rights and privileges, triggers, Java aliases, LOB streaming out of a row, the file-CSV tool, memory functions and friends) — the engine caught up with several of them (CTE and <code>VALUES</code> forms) and their tags were removed. The green filtered run (<code>Category!=BlockedByPort</code>) is therefore <b>983 of 983</b>, and the raw run is 983 of 1051. The suite itself grew from 952 to 1051.</p>
+<p class="sub"><b>25</b> tests remain <code>BlockedByPort</code> — rights and privileges, triggers, Java aliases, LOB streaming out of a row, the file-CSV tool, memory functions and friends. They are listed in <code>docs/sql-specs.md</code>; the green filtered run (<code>Category!=BlockedByPort</code>) is <b>983 of 983</b>.</p>
 
 <h3 id="tests">Tests</h3>
 <table class="ref">
 <tr><th>Project</th><th>Count</th></tr>
-<tr><td><code>H2Sharp.Tests</code></td><td><b>2115, zero red</b> — taken with the reference oracle on the JVM (without the jar built, the oracle tests skip and the contract tests fail loudly rather than pass silently)</td></tr>
-<tr><td><code>H2Sharp.Data.Tests</code></td><td><b>719, zero red</b> — spec suite plus Dapper and reader coverage</td></tr>
-<tr><td><code>H2Sharp.MvStore.Tests</code></td><td><b>156</b></td></tr>
-<tr><td><code>H2Sharp.Engine.Tests</code></td><td>6 of 9 — red by design (the reference <code>TestIndex</code> port)</td></tr>
-<tr><td><code>H2Sharp.Native.Tests</code></td><td>opt-in (<code>H2SHARP_NATIVE_TESTS=1</code>): the port of the reference's own test suites — 100 of 300 files carried over, the rest catalogued with a reason each</td></tr>
-<tr><td>Coverage (merged)</td><td><b>85.72%</b> lines / <b>80.75%</b> branches across five suites (Debug/net10); <code>H2Sharp</code> 85.39% / 80.56%, <code>H2Sharp.Crypto</code> 93.57%, <code>H2Sharp.Hashes</code> 100%.</td></tr>
+<tr><td><code>H2Sharp.Tests</code></td><td><b>6852, zero red</b> (13 skipped) — taken with the reference oracle on the JVM (without the jar built, the oracle tests skip and the contract tests fail loudly rather than pass silently)</td></tr>
+<tr><td><code>H2Sharp.Data.Tests</code></td><td><b>893, zero red</b> — spec suite plus Dapper and reader coverage</td></tr>
+<tr><td><code>H2Sharp.MvStore.Tests</code></td><td><b>300, zero red</b></td></tr>
+<tr><td><code>H2Sharp.Engine.Tests</code></td><td><b>9, zero red</b> — the reference <code>TestIndex</code> port</td></tr>
+<tr><td><code>H2SharpSql.Specs</code></td><td><b>983</b> passed, 0 failed, 25 skipped as <code>BlockedByPort</code></td></tr>
+<tr><td><code>H2Sharp.Native.Tests</code></td><td>opt-in (<code>H2SHARP_NATIVE_TESTS=1</code>): <b>97, zero red</b> (8 skipped) — the port of the reference's own test suites</td></tr>
+<tr><td>Coverage (merged)</td><td><b>94.83%</b> lines / <b>91.30%</b> branches across the suites (Debug union run, 2026-11-18); the numbers grow with each sprint, and the engine README carries the current measurement.</td></tr>
 </table>
 
 <h3 id="not-yet">Not yet — as port defects, not as limits of H2</h3>
-<p class="sub">Each of these exists in H2 2.5 and will be in the port. The providers' own registries name them, say whose work they are, and keep the failing tests in the suite, tagged <code>BlockedByPort</code>, so the port's remaining work stays visible instead of quietly disappearing.</p>
+<p class="sub">Each of these exists in H2 2.5 and will be in the port. The engine's conformance suite keeps the failing tests in place, tagged <code>BlockedByPort</code>, so the remaining work stays visible instead of quietly disappearing; the two provider suites and the extensions have no <code>BlockedByPort</code> tests left.</p>
 <ul>
 <li>Rights and privileges — <code>CREATE USER</code>/<code>ROLE</code>, <code>GRANT</code>, <code>SET PASSWORD</code>/<code>SET SALT</code>: the classes are the phase-7 work and still refuse.</li>
 <li>Java <code>CREATE ALIAS</code> and calling one — the last <code>TestScript</code> blocker; the port cannot load Java classes, and substituting a .NET method would be a separate ADR decision, not a port.</li>
@@ -77,19 +72,21 @@
 </ul>
 
 <h3 id="providers">The providers</h3>
-<p class="sub">Two provider projects run alongside the engine, each in its own repository, each with its own history: <a href="https://github.com/dimzon/h2sharp-efcore">dimzon/h2sharp-efcore</a> — a fork of <b>EFCore.PG</b> with PostgreSQL's surface replaced by H2's, keeping EF Core's own specification suite as the measure; and <a href="https://github.com/dimzon/h2sharp-linq2db">dimzon/h2sharp-linq2db</a> — written from scratch against linq2db's public API, not a fork. Both were last re-measured on 2026-10-27 against engine <code>85b425e</code>, on net9.0 and net10.0; the engine has since moved to <code>5406aa7</code> without a provider release.</p>
+<p class="sub">The engine is joined by two provider projects and the EF Core extensions, each in its own repository: <a href="https://github.com/dimzon/h2sharp-efcore">dimzon/h2sharp-efcore</a> — a fork of <b>EFCore.PG</b> with PostgreSQL's surface replaced by H2's, keeping EF Core's own specification suite as the measure; <a href="https://github.com/dimzon/h2sharp-linq2db">dimzon/h2sharp-linq2db</a> — written from scratch against linq2db's public API, not a fork; and <a href="https://github.com/dimzon/h2sharp-efcore-extensions">dimzon/h2sharp-efcore-extensions</a> — the H2 adapters for the upstream Zomp window and binary functions. All were last measured on 2026-12-02 against engine <code>0.1.44-alpha.2</code>, on net9.0 and net10.0 (the extensions on net8.0), and all are published as prereleases.</p>
 <table class="ref">
 <tr><th>Suite</th><th>Passed</th><th>Failed</th><th>Total</th></tr>
-<tr><td>EF Core — functional (green gate)</td><td>5742</td><td>6</td><td>5762, 14 skipped</td></tr>
-<tr><td>EF Core — unit</td><td>129</td><td>0</td><td>129</td></tr>
-<tr><td>EF Core — forum model</td><td>316</td><td>1</td><td>317</td></tr>
-<tr><td><b>EF Core green gate</b></td><td><b>6187</b></td><td><b>7</b></td><td><b>6208</b></td></tr>
-<tr><td>EF Core — blocked run (trait)</td><td>347</td><td>414</td><td>761 — traits to prune: the engine caught up</td></tr>
-<tr><td>linq2db — provider</td><td>76</td><td>0</td><td>77, one <code>BlockedByPort</code></td></tr>
-<tr><td>linq2db — forum model</td><td>180</td><td>0</td><td>180 — no blocked tests left</td></tr>
+<tr><td>EF Core — functional</td><td>22 917</td><td>0</td><td>23 089, 172 skipped</td></tr>
+<tr><td>EF Core — unit</td><td>172</td><td>0</td><td>172</td></tr>
+<tr><td>EF Core — forum model</td><td>325</td><td>0</td><td>325</td></tr>
+<tr><td><b>EF Core green gate</b></td><td><b>23 414</b></td><td><b>0</b></td><td><b>23 586</b></td></tr>
+<tr><td>EF Core — blocked run (trait)</td><td>0</td><td>0</td><td>0 — no <code>BlockedByPort</code> tests left</td></tr>
+<tr><td>linq2db — provider</td><td>104</td><td>0</td><td>104 — no <code>BlockedByPort</code></td></tr>
+<tr><td>linq2db — forum model</td><td>180</td><td>0</td><td>180 — no <code>BlockedByPort</code></td></tr>
+<tr><td>EF Core extensions — window functions</td><td>91</td><td>0</td><td>92, 1 upstream skip</td></tr>
+<tr><td>EF Core extensions — binary functions</td><td>11</td><td>0</td><td>11</td></tr>
 </table>
-<p class="sub">A week before, the same gates read <b>1221</b> (EF Core) and <b>176</b> (linq2db) — the engine closed the gaps, and the providers needed no change to benefit. The seven EF Core reds are live port defects: the join-entity property-values copy, a proxy test loading navigations from several threads, and the model's joined-update example. The one linq2db blocked test needs <code>DB_CLOSE_DELAY</code>. Each provider splits its suite with the <code>BlockedByPort</code> trait: the green run is what the provider gets right as far as the port allows, the blocked run is the signed-up list of port defects — and in the EF Core blocked run, 347 now <i>pass</i>, because the engine caught up and the trait cleanup has not run yet.</p>
+<p class="sub">Both providers are green on both frameworks, and neither has a <code>BlockedByPort</code> test left: what used to be port defects — identity DDL, the identity value through <code>FINAL TABLE</code>, sequences, the <code>AS</code> of a table alias, derived tables, <code>EXISTS</code>, arrays as parameters, window functions, <code>INTERSECT</code>/<code>EXCEPT</code>, <code>WITHIN GROUP</code>/<code>FILTER</code>, ambient transactions — is read now. The extensions have one skip, and it is an upstream limitation: a window function nested inside <code>ThenBy</code> is not rewritten by <code>Zomp.EFCore.WindowFunctions</code>. Expected answers come from the reference H2 on the JVM, and the extensions run the same SQL on <code>h2-2.5.259-SNAPSHOT.jar</code>; the <code>BlockedByPort</code> runs are empty, so the green gate is the whole compiled suite.</p>
 
-<div class="version-banner"><b>Reference pin:</b> <code>27c51709fef687bc064f23c8dd495b566c69bb93</code> — H2 2.5.x, unchanged, so the <a href="../sql/">SQL mirror</a> is still valid. The engine's own snapshot of the same documentation is in <code>docs/</code> with a SHA-256 manifest; our mirror is byte-identical to it — <code>python tools/verify-snapshot.py</code>.</div>
+<div class="version-banner"><b>Reference pin:</b> <code>27c51709fef687bc064f23c8dd495b566c69bb93</code> — the H2 <b>2.5.259-SNAPSHOT</b> checkout the engine and the providers are tested against; the documentation at that commit says 2.5.252. The <a href="../sql/">SQL mirror</a> is still valid: the engine's own snapshot of the same documentation is in <code>docs/</code> with a SHA-256 manifest, and our mirror is byte-identical to it — <code>python tools/verify-snapshot.py</code>.</div>
 </section></main>
 <footer><div class="wrap"><span>Not product documentation — a working note.</span><span style="margin-left:auto"><a href="../">← Home</a></span></div></footer></body></html>

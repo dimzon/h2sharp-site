@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>H2Sharp — H2 Database on .NET</title>
-<meta name="description" content="H2Sharp — an embeddable SQL engine for .NET, ported from H2 Database. Version-pinned SQL reference, future ADO.NET / Dapper / linq2db / EF Core API.">
+<meta name="description" content="H2Sharp — an embeddable SQL engine for .NET, ported from H2 Database. Version-pinned SQL reference, ADO.NET / Dapper / linq2db / EF Core providers, and EF Core window/binary extensions.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -31,17 +31,17 @@
     <div>
       <span class="eyebrow"><span class="pulse"></span>H2 Database port &nbsp;·&nbsp; embeddable SQL engine for .NET</span>
       <h1>H2, now <span class="grad">on .NET</span></h1>
-      <p class="lead">H2Sharp brings the legendary Java H2 engine to C#. It executes real SQL today — <code>JOIN</code>, subqueries, <code>GROUP BY</code>, window functions, <code>MERGE</code>, views, sequences, identity columns, arrays, JSON, the catalogue — behind a standard ADO.NET provider whose conformance suite is fully green. Two provider projects run alongside it: one for Entity Framework Core, one for linq2db. A database file written by H2Sharp opens in the reference Java H2, and vice versa — now for live file databases, not just byte-level compat.</p>
+      <p class="lead">H2Sharp brings the legendary Java H2 engine to C#. It executes real SQL today — <code>JOIN</code>, subqueries, <code>GROUP BY</code>, window functions, <code>MERGE</code>, views, sequences, identity columns, arrays, JSON, the catalogue — behind a standard ADO.NET provider whose conformance suite is fully green. Two provider projects run alongside it — one for Entity Framework Core, one for linq2db — plus the published EF Core window and binary extensions. A database file written by H2Sharp opens in the reference Java H2, and vice versa — now for live file databases, not just byte-level compat.</p>
       <div class="cta">
         <a class="btn primary" href="sql/">SQL documentation →</a>
         <a class="btn" href="dotnet/dapper.html">Dapper examples</a>
         <a class="btn" href="status/">Port status</a>
       </div>
       <div class="strip">
-        <span class="chip">H2 <b>2.5.252</b> + pin <b>27c5170</b></span>
+        <span class="chip">H2 <b>2.5.259</b> ref · docs <b>2.5.252</b> · pin <b>27c5170</b></span>
         <span class="chip"><b>ADO.NET</b> spec <b>293/293</b> ✓</span>
-        <span class="chip"><b>1051</b> SQL conformance tests · <b>983</b> pass</span>
-        <span class="chip"><b>EF Core</b> 6187 · <b>linq2db</b> 256 <b>green gate</b></span>
+        <span class="chip"><b>983/983</b> SQL conformance · <b>25</b> documented gaps</span>
+        <span class="chip"><b>EF Core</b> 22 917 · <b>linq2db</b> 104+180 <b>green</b></span>
         <span class="chip"><b>in-memory</b> + <b>file</b> engine</span>
         <span class="chip"><b>MVStore</b> file-compat ✓</span>
       </div>
@@ -82,9 +82,11 @@ con.Execute(<span class="tok-s">"INSERT INTO PERSON VALUES($Id, $Name)"</span>, 
       <div><p class="sub">Build and test the port:</p>
 <pre class="mini"><code>dotnet build H2Sharp.sln
 dotnet test</code></pre>
-<p class="sub">NuGet — the package builds and is signed; publishing comes later:</p>
-<pre class="mini"><code><span class="tok-c"># the package exists and packs; it is not on nuget.org yet</span>
-dotnet add package H2Sharp --prerelease</code></pre></div>
+<p class="sub">NuGet — published prereleases (engine, both providers, EF Core extensions):</p>
+<pre class="mini"><code>dotnet add package H2Sharp --version 0.1.44-alpha.2
+dotnet add package H2Sharp.EntityFrameworkCore --version 9.0.12-alpha.13
+dotnet add package H2Sharp.Linq2Db --version 6.5.3-alpha.4
+dotnet add package H2Sharp.EntityFrameworkCore.WindowFunctions --version 9.0.0-alpha.3</code></pre></div>
     </div>
   </section>
 
@@ -92,7 +94,7 @@ dotnet add package H2Sharp --prerelease</code></pre></div>
     <h2>SQL reference, pinned to the ported version</h2>
     <p class="sub">The original lives on h2database.com and moves on. We keep a snapshot at commit <code>27c5170</code> (H2 2.5.x, October 2026) in our own design — with a link to the original and H2 Group attribution.</p>
     <div class="version-banner"><b>Read this first:</b> this section mirrors H2's <b>full</b> grammar, which is the reference the port is written against. The engine executes most of it today — <code>JOIN</code>, subqueries, window functions, <code>MERGE</code>, views, arrays, JSON and file databases all run — but rights and privileges, triggers and a few DDL families still refuse. What actually runs is listed on the <a href="status/">status page</a>.</div>
-    <div class="version-banner">Snapshot: H2 <code>2.5.252 (2026-09-23)</code> + H2Sharp pin <code>27c5170 (2026-10-06)</code> · Original: <a href="https://www.h2database.com/html/main.html">h2database.com</a> · <a href="https://github.com/h2database/h2database">upstream commit</a> · Pin delta — a <code>DROP ALL OBJECTS</code> fix for local temp tables; grammar matches.</div>
+    <div class="version-banner">Snapshot: H2 <code>2.5.252 (2026-09-23)</code> docs + H2Sharp pin <code>27c5170 (2026-10-06)</code> · Original: <a href="https://www.h2database.com/html/main.html">h2database.com</a> · <a href="https://github.com/h2database/h2database">upstream commit</a> · The port and the providers are tested against the <code>2.5.259-SNAPSHOT</code> reference at the same pin; the docs at that commit still say 2.5.252. Pin delta — a <code>DROP ALL OBJECTS</code> fix for local temp tables; grammar matches.</div>
     <div class="grid">
       <div class="card"><h3>Commands <span class="badge ok">mirror</span></h3><p>SELECT, INSERT, UPDATE, DELETE, MERGE, DDL — the full command syntax.</p><a class="go" href="sql/#commands">Open →</a></div>
       <div class="card"><h3>Functions <span class="badge ok">mirror</span></h3><p>Scalar, aggregate, and window functions with examples.</p><a class="go" href="sql/#functions">Open →</a></div>
@@ -105,14 +107,15 @@ dotnet add package H2Sharp --prerelease</code></pre></div>
 
   <section class="block">
     <h2>.NET API</h2>
-    <p class="sub">The ADO.NET layer works and is gated by an inherited conformance suite plus a green Dapper flow; the Entity Framework Core and linq2db providers are separate projects, already in progress. No invented signatures — every section reflects what is in the repositories.</p>
+    <p class="sub">The ADO.NET layer works and is gated by an inherited conformance suite plus a green Dapper flow; the Entity Framework Core and linq2db providers and the EF Core extensions are separate projects, published as prereleases. No invented signatures — every section reflects what is in the repositories.</p>
     <div class="grid">
       <div class="card"><h3>System.Data <span class="badge ok">available</span></h3><p>H2Connection, H2Command, H2Parameter, H2DataReader, H2Transaction, H2DataAdapter, H2ProviderFactory. Transactions work.</p><a class="go" href="dotnet/system-data.html">Reference →</a></div>
       <div class="card"><h3>Dapper <span class="badge ok">works today</span></h3><p>End-to-end over <code>IDbConnection</code>: open, create, insert, update, select, delete, transactions.</p><a class="go" href="dotnet/dapper.html">Examples →</a></div>
-      <div class="card"><h3>EF Core <span class="badge ok">in progress</span></h3><p>Its own repository: a fork of EFCore.PG with H2's surface. Green gate: 6187 of 6208 inherited EF Core tests pass.</p><a class="go" href="dotnet/efcore.html">Details →</a></div>
-      <div class="card"><h3>linq2db <span class="badge ok">in progress</span></h3><p>Its own repository, written from scratch against linq2db's public API. 76 provider tests and 180 forum-model tests green — one blocked test left.</p><a class="go" href="dotnet/linq2db.html">Details →</a></div>
+      <div class="card"><h3>EF Core <span class="badge ok">in progress</span></h3><p>Its own repository: a fork of EFCore.PG with H2's surface. 22 917 functional tests green on both frameworks — 0 failed, 172 skipped; forum model 325/325.</p><a class="go" href="dotnet/efcore.html">Details →</a></div>
+      <div class="card"><h3>EF Core Extensions <span class="badge ok">published</span></h3><p>Window and binary functions over the upstream Zomp cores: H2-specific aggregates and ranks, <code>GROUPS</code>/<code>EXCLUDE</code> frames, big-endian binary casts. Packages 9.0.0-alpha.3.</p><a class="go" href="dotnet/efcore-extensions.html">Reference →</a></div>
+      <div class="card"><h3>linq2db <span class="badge ok">in progress</span></h3><p>Its own repository, written from scratch against linq2db's public API. 104 provider tests and 180 forum-model tests green on both frameworks — no blocked tests left.</p><a class="go" href="dotnet/linq2db.html">Details →</a></div>
       <div class="card"><h3>Native API <span class="badge plan">planned</span></h3><p>Direct engine access. The engine executes real queries now; a public surface is not promised yet.</p><a class="go" href="dotnet/native.html">Stub →</a></div>
-      <div class="card"><h3>Extensions <span class="badge ok">available</span></h3><p>Scalar UDFs, user-defined aggregates, hash algorithms, triggers, random and UUID generators — registered on a closed connection or data source.</p><a class="go" href="dotnet/extensions.html">Reference →</a></div>
+      <div class="card"><h3>Engine Extensions <span class="badge ok">available</span></h3><p>Scalar UDFs, user-defined aggregates, hash algorithms, triggers, random and UUID generators — registered on a closed connection or data source.</p><a class="go" href="dotnet/extensions.html">Reference →</a></div>
       <div class="card"><h3>Shell <span class="badge ok">client</span></h3><p>Console SQL client over <code>IDbConnection</code>, in the style of <code>sqlite3</code>: REPL, history, file or in-memory databases.</p><a class="go" href="dotnet/shell.html">Examples →</a></div>
       <div class="card"><h3>PowerShell <span class="badge ok">client</span></h3><p><code>Invoke-H2Query</code>: objects, <code>DataTable</code>, named <code>$name</code> parameters, file or in-memory databases.</p><a class="go" href="dotnet/powershell.html">Examples →</a></div>
       <div class="card"><h3>Port status</h3><p>Phases 0–10: what is done / partial / refuses / todo — from the code.</p><a class="go" href="status/">Open →</a></div>
@@ -121,7 +124,7 @@ dotnet add package H2Sharp --prerelease</code></pre></div>
 
   <section class="block">
     <h2>Where we are</h2>
-    <p class="sub">Read from the repositories themselves. Honestly: the engine executes real queries — <code>JOIN</code>, subqueries, window functions, <code>MERGE</code>, views, sequences, identity columns, arrays, the catalogue, and file databases on the reference's on-disk format — the ADO.NET provider is 293/293 on its conformance suite with zero red, and both provider projects run alongside it. What is left: rights and privileges, triggers, Java aliases, LOB streaming out of a row, and the conformance tail.</p>
+    <p class="sub">Read from the repositories themselves. Honestly: the engine executes real queries — <code>JOIN</code>, subqueries, window functions, <code>MERGE</code>, views, sequences, identity columns, arrays, the catalogue, and file databases on the reference's on-disk format — the ADO.NET provider is 293/293 on its conformance suite with zero red, and both provider projects and the EF Core window/binary extensions run alongside it. What is left: rights and privileges, triggers, Java aliases, LOB streaming out of a row, and the conformance tail.</p>
     <div class="timeline">
       <div class="phase done"><b>0–2 · Bootstrap, Foundation, MVStore</b><span>done — CI, oracle, file-compat both ways</span></div>
       <div class="phase done"><b>3 · Values, schema</b><span>done for what is portable</span></div>
@@ -130,9 +133,9 @@ dotnet add package H2Sharp --prerelease</code></pre></div>
       <div class="phase now"><b>6 · Engine</b><span>partial — file databases run; sessions, locks, polish</span></div>
       <div class="phase now"><b>7 · Constraints, rights</b><span>partial — UNIQUE/CHECK/FK in; users, roles, rights not</span></div>
       <div class="phase done"><b>8 · ADO.NET</b><span>done — 293/293 spec, transactions, $name parameters</span></div>
-      <div class="phase now"><b>9 · EF Core</b><span>in progress — green gate 2465 and counting</span></div>
-      <div class="phase now"><b>linq2db</b><span>in progress — 256 tests green, one blocked left</span></div>
-      <div class="phase now"><b>10 · Conformance</b><span>in progress — 983 of 1051 pass</span></div>
+      <div class="phase now"><b>9 · EF Core</b><span>in progress — 22 917 functional tests green, 0 failed, 172 skipped</span></div>
+      <div class="phase now"><b>linq2db</b><span>in progress — 104 provider + 180 model tests green, no blocked left</span></div>
+      <div class="phase now"><b>10 · Conformance</b><span>in progress — 983/983 green, 25 documented gaps</span></div>
     </div>
   </section>
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the H2Sharp repositories for new commits.
 
-The site follows three repositories: the engine and the two provider projects.
+The site follows four repositories: the engine, the two provider projects and
+the EF Core extensions.
 This prints what landed since the last run, so the pages can be checked against
 the code instead of against commit titles.
 
@@ -25,6 +26,7 @@ REPOS = [
     ("engine", "dimzon/h2sharp"),
     ("efcore", "dimzon/h2sharp-efcore"),
     ("linq2db", "dimzon/h2sharp-linq2db"),
+    ("extensions", "dimzon/h2sharp-efcore-extensions"),
 ]
 
 
