@@ -32,7 +32,7 @@
 <tr><td>CTEs and delta tables</td><td>CTE scoping moved from a flat dictionary to a <code>QueryScope</code> chain (shadowing, nested <code>RECURSIVE</code> refusal, zero-column CTEs, <code>FINAL TABLE</code>), and <code>OLD</code>/<code>NEW</code>/<code>FINAL TABLE</code> delta tables work for <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>/<code>MERGE</code>/<code>REPLACE</code>.</td></tr>
 <tr><td>Session identity and transactions</td><td><code>Mode.TakeInsertedIdentity</code>/<code>TakeGeneratedSequenceValue</code>, <code>SessionLocal.lastIdentity</code> and <code>Table.GetIdentityColumn</code>; <code>FINAL TABLE</code> reads the identity back. Ambient transactions are owned by the enlistment, so nested <code>RequiresNew</code> scopes, a closed/reopened connection and <code>BeginTransaction</code> after an enlisted close work.</td></tr>
 <tr><td>Clients</td><td>A console SQL client, <code>H2Sharp.Shell</code> (like <code>sqlite3</code>), and a PowerShell module, <code>H2Sharp.PowerShell</code>, with <code>Invoke-H2Query</code>.</td></tr>
-<tr><td>Tests</td><td><code>H2Sharp.Tests</code> <b>6852</b> passed / 0 failed / 13 skipped; <code>H2Sharp.Data.Tests</code> <b>893</b> / 0; <code>H2Sharp.MvStore.Tests</code> <b>300</b> / 0; <code>H2Sharp.Engine.Tests</code> 9 / 0; <code>H2SharpSql.Specs</code> <b>983</b> / 0 (+25 skipped); <code>H2Sharp.Native.Tests</code> 97 / 0 (+8 skipped).</td></tr>
+<tr><td>Tests</td><td><code>H2Sharp.Tests</code> <b>6857</b> passed / 0 failed / 13 skipped; <code>H2Sharp.Data.Tests</code> <b>894</b> / 0; <code>H2Sharp.MvStore.Tests</code> <b>315</b> / 0; <code>H2Sharp.Engine.Tests</code> 9 / 0; <code>H2SharpSql.Specs</code> <b>983</b> / 0 (+25 skipped); <code>H2Sharp.Native.Tests</code> 98 / 0 (+8 skipped).</td></tr>
 <tr><td>Packages</td><td><code>H2Sharp 0.1.44-alpha.2</code>, <code>H2Sharp.EntityFrameworkCore 9.0.12-alpha.13</code>, <code>H2Sharp.Linq2Db 6.5.3-alpha.4</code> and the EF Core extensions <code>9.0.0-alpha.3</code> are on nuget.org.</td></tr>
 </table>
 
@@ -48,9 +48,9 @@
 <h3 id="tests">Tests</h3>
 <table class="ref">
 <tr><th>Project</th><th>Count</th></tr>
-<tr><td><code>H2Sharp.Tests</code></td><td><b>6852, zero red</b> (13 skipped) — taken with the reference oracle on the JVM (without the jar built, the oracle tests skip and the contract tests fail loudly rather than pass silently)</td></tr>
-<tr><td><code>H2Sharp.Data.Tests</code></td><td><b>893, zero red</b> — spec suite plus Dapper and reader coverage</td></tr>
-<tr><td><code>H2Sharp.MvStore.Tests</code></td><td><b>300, zero red</b></td></tr>
+<tr><td><code>H2Sharp.Tests</code></td><td><b>6857, zero red</b> (13 skipped) — taken with the reference oracle on the JVM (without the jar built, the oracle tests skip and the contract tests fail loudly rather than pass silently)</td></tr>
+<tr><td><code>H2Sharp.Data.Tests</code></td><td><b>894, zero red</b> — spec suite plus Dapper and reader coverage</td></tr>
+<tr><td><code>H2Sharp.MvStore.Tests</code></td><td><b>315, zero red</b></td></tr>
 <tr><td><code>H2Sharp.Engine.Tests</code></td><td><b>9, zero red</b> — the reference <code>TestIndex</code> port</td></tr>
 <tr><td><code>H2SharpSql.Specs</code></td><td><b>983</b> passed, 0 failed, 25 skipped as <code>BlockedByPort</code></td></tr>
 <tr><td><code>H2Sharp.Native.Tests</code></td><td>opt-in (<code>H2SHARP_NATIVE_TESTS=1</code>): <b>97, zero red</b> (8 skipped) — the port of the reference's own test suites</td></tr>
