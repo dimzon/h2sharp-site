@@ -24,7 +24,7 @@
 <p class="sub">The roadmap's own legend counts a fourth state beside done, partial and todo: <b>refuses</b> — the class is there, it parses, and then it throws <code>TODOException</code> rather than answering. The port is broad but shallow, and a stub that refuses is never a stub that answers.</p>
 
 <h3 id="landed">Landed since the last update</h3>
-<p class="sub">October 27 – December 2, up to the released engine <code>0.1.44-alpha.2</code>, grouped by what they change:</p>
+<p class="sub">October 27 – December 4, up to the released engine <code>0.1.45-alpha.1</code>, grouped by what they change:</p>
 <table class="ref">
 <tr><th>Feature</th><th>What landed</th></tr>
 <tr><td>LATERAL</td><td>A correlated scalar subquery sees outer columns through a lateral join and through a chain of derived tables; <code>LATERAL (VALUES …)</code> keeps its column types until the outer row is bound. The EF provider's <code>DefaultIfEmpty</code> and inline-collection paging query are green.</td></tr>
@@ -33,7 +33,7 @@
 <tr><td>Session identity and transactions</td><td><code>Mode.TakeInsertedIdentity</code>/<code>TakeGeneratedSequenceValue</code>, <code>SessionLocal.lastIdentity</code> and <code>Table.GetIdentityColumn</code>; <code>FINAL TABLE</code> reads the identity back. Ambient transactions are owned by the enlistment, so nested <code>RequiresNew</code> scopes, a closed/reopened connection and <code>BeginTransaction</code> after an enlisted close work.</td></tr>
 <tr><td>Clients</td><td>A console SQL client, <code>H2Sharp.Shell</code> (like <code>sqlite3</code>), and a PowerShell module, <code>H2Sharp.PowerShell</code>, with <code>Invoke-H2Query</code>.</td></tr>
 <tr><td>Tests</td><td><code>H2Sharp.Tests</code> <b>6857</b> passed / 0 failed / 13 skipped; <code>H2Sharp.Data.Tests</code> <b>894</b> / 0; <code>H2Sharp.MvStore.Tests</code> <b>315</b> / 0; <code>H2Sharp.Engine.Tests</code> 9 / 0; <code>H2SharpSql.Specs</code> <b>983</b> / 0 (+25 skipped); <code>H2Sharp.Native.Tests</code> 98 / 0 (+8 skipped).</td></tr>
-<tr><td>Packages</td><td><code>H2Sharp 0.1.44-alpha.2</code>, <code>H2Sharp.EntityFrameworkCore 9.0.12-alpha.13</code>, <code>H2Sharp.Linq2Db 6.5.3-alpha.4</code> and the EF Core extensions <code>9.0.0-alpha.3</code> are on nuget.org.</td></tr>
+<tr><td>Packages</td><td><code>H2Sharp 0.1.45-alpha.1</code>, <code>H2Sharp.EntityFrameworkCore 9.0.12-alpha.14</code>, <code>H2Sharp.Linq2Db 6.5.3-alpha.5</code> and the EF Core extensions <code>9.0.0-alpha.4</code> are on nuget.org.</td></tr>
 </table>
 
 <h3 id="conformance">SQL conformance suite</h3>

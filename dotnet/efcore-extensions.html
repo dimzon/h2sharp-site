@@ -4,11 +4,11 @@
 <h2>EF Core Extensions <span class="badge ok">published</span></h2>
 <p class="sub">Window and binary functions for the Entity Framework Core provider live in their own repository, <a href="https://github.com/dimzon/h2sharp-efcore-extensions">dimzon/h2sharp-efcore-extensions</a>. The provider-agnostic core is not forked: <code>Zomp.EFCore.WindowFunctions</code> and <code>Zomp.EFCore.BinaryFunctions</code> <code>9.0.3-beta</code> come from nuget.org, and these packages are the H2 adapters that plug their translators and SQL generation into <code>H2Sharp.EntityFrameworkCore</code>.</p>
 
-<div class="version-banner"><b>Published prereleases:</b> <code>H2Sharp.EntityFrameworkCore.WindowFunctions</code> and <code>H2Sharp.EntityFrameworkCore.BinaryFunctions</code> <b>9.0.0-alpha.3</b>, depending on <code>H2Sharp.EntityFrameworkCore</code> <b>9.0.12-alpha.13</b> and the Zomp cores <code>9.0.3-beta</code>. They are prereleases because the engine under the provider is <code>0.x</code> too.</div>
+<div class="version-banner"><b>Published prereleases:</b> <code>H2Sharp.EntityFrameworkCore.WindowFunctions</code> and <code>H2Sharp.EntityFrameworkCore.BinaryFunctions</code> <b>9.0.0-alpha.4</b>, depending on <code>H2Sharp.EntityFrameworkCore</code> <b>9.0.12-alpha.14</b> and the Zomp cores <code>9.0.3-beta</code>. They are prereleases because the engine under the provider is <code>0.x</code> too.</div>
 
 <h3 id="install">Install</h3>
-<pre class="mini"><code>dotnet add package H2Sharp.EntityFrameworkCore.WindowFunctions --version 9.0.0-alpha.3
-dotnet add package H2Sharp.EntityFrameworkCore.BinaryFunctions --version 9.0.0-alpha.3</code></pre>
+<pre class="mini"><code>dotnet add package H2Sharp.EntityFrameworkCore.WindowFunctions --version 9.0.0-alpha.4
+dotnet add package H2Sharp.EntityFrameworkCore.BinaryFunctions --version 9.0.0-alpha.4</code></pre>
 <pre class="mini"><code>options.UseH2(<span class="tok-s">"Data Source=mydb;Storage=Memory"</span>);
 
 options.UseWindowFunctions();   <span class="tok-c">// window functions</span>

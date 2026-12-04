@@ -19,7 +19,7 @@
     .Where(r =&gt; r.Price &gt; 10m)
     .OrderBy(r =&gt; r.Id)
     .ToListAsync();</code></pre>
-<p class="sub">The public API is <code>H2SharpTools.GetDataProvider</code>, <code>CreateDataConnection</code>, <code>H2SharpProvider</code>, <code>H2SharpVersion</code>, <code>H2SharpOptions</code> and <code>H2SharpDataSources</code>. The provider is built for <b>.NET 8</b> and <b>.NET 10</b> against <b>linq2db 6.5</b>; the package is <b><code>H2Sharp.Linq2Db 6.5.3-alpha.4</code></b> on nuget.org.</p>
+<p class="sub">The public API is <code>H2SharpTools.GetDataProvider</code>, <code>CreateDataConnection</code>, <code>H2SharpProvider</code>, <code>H2SharpVersion</code>, <code>H2SharpOptions</code> and <code>H2SharpDataSources</code>. The provider is built for <b>.NET 8</b> and <b>.NET 10</b> against <b>linq2db 6.5</b>; the package is <b><code>H2Sharp.Linq2Db 6.5.3-alpha.5</code></b> on nuget.org.</p>
 
 <h3 id="connection">The connection string</h3>
 <p class="sub">The engine's ADO layer takes the classic <code>key=value</code> string, not a JDBC URL: <code>Data Source</code> names the database, <code>Storage</code> says <code>Memory</code> or <code>File</code>, and the other keys are the engine's settings. A data source owns the database — <code>H2SharpDataSources</code> keeps one per connection string, so an in-memory database lives as long as its source.</p>
@@ -36,7 +36,7 @@
 <h3 id="state">State</h3>
 <table class="ref">
 <tr><th></th><th></th></tr>
-<tr><td>Builds</td><td>yes, against the released <code>linq2db 6.5</code>; .NET 8 and .NET 10; the package is <code>H2Sharp.Linq2Db 6.5.3-alpha.4</code></td></tr>
+<tr><td>Builds</td><td>yes, against the released <code>linq2db 6.5</code>; .NET 8 and .NET 10; the package is <code>H2Sharp.Linq2Db 6.5.3-alpha.5</code></td></tr>
 <tr><td>Provider suite</td><td><b>104 of 104 green</b> on both frameworks — measured against engine <code>0.1.44-alpha.2</code> (2026-12-02); <code>BlockedByPort</code> is empty</td></tr>
 <tr><td>Forum model suite</td><td><b>180 of 180 green</b> on both frameworks — no <code>BlockedByPort</code> tests left</td></tr>
 <tr><td>SQL generation</td><td>quoted identifiers, H2's types, <code>LIMIT</code>/<code>OFFSET</code> with a numeric parameter, concatenation through <code>CONCAT</code></td></tr>
